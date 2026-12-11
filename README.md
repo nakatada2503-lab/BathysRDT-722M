@@ -1,5 +1,28 @@
 # BathysRDT-722M
 
+> **Notice (2026-12-11)**
+>
+> Both released checkpoints (700M and 1400M) were trained with a custom Adafactor implementation that we later found to contain two issues:
+>
+> 1. The second-moment decay schedule (β2) was inverted relative to the original Adafactor (`1 - t^-0.8`), so the second-moment estimate depended almost entirely on the current gradient.
+> 2. Updates were written directly to bf16 weights with round-to-nearest, without fp32 master weights, so small updates and weight decay were largely lost.
+>
+> In a small-scale diagnostic (about 130M parameters, 100M tokens), correcting these improved validation cross-entropy substantially. Details: https://qiita.com/nakatada-lab/items/06327648f17e2c21e8b6 (Japanese)
+>
+> The released weights and the evaluation values on this page are unchanged and remain available as research artifacts. They may not reflect what this architecture can reach with a correct optimizer. We are retraining the 722M model with the corrected optimizer and will announce it here.
+>
+> **お知らせ（2026-12-11）**
+>
+> 公開している2つのチェックポイント（700M・1400M）は、のちに2つの問題が見つかった自作のAdafactorで学習したものです。
+>
+> 1. 2次の係数の移動平均（β2）の式が、原論文のAdafactor（`1 - t^-0.8`）と逆向きで、係数がほぼ直前の勾配だけで決まっていました。
+> 2. fp32のマスターの重みを持たず、bf16の重みに最も近い値への丸めで更新を書いていたため、小さな更新とweight decayの多くが失われていました。
+>
+> 小規模な診断（約1.3億パラメータ、1億トークン）では、これらを直すと検証のクロスエントロピーが大きく改善しました。詳細：https://qiita.com/nakatada-lab/items/06327648f17e2c21e8b6
+>
+> 公開中の重みとこのページの評価値は変更しておらず、研究用の成果物として引き続き提供します。ただし、正しいoptimizerで学習した場合にこのアーキテクチャが到達できる性能を表していない可能性があります。現在、修正したoptimizerで722Mを学習し直しており、公開できる段階になったらこのページでお知らせします。
+
+
 > 重みは Hugging Face で配布しています（申請・承認制）: https://huggingface.co/Nakatada/BathysRDT-722M
 >
 > Weights are distributed on Hugging Face by request and approval.
